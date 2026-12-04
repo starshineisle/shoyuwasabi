@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プリンじけん</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful comic book for Japanese learners; story in Japanese only
+   IDEA: a printed manga-style picture book lying open on a hinoki table; pages turn in 3D
+   PICTURE: two framed panels per page — real kitchen and konbini art, character poses, props, effects, speech bubbles
+   COLOUR and TYPE: hinoki wood, cream paper, soy-brown ink outlines, matcha accent; Zen Maru Gothic throughout
+   LAYOUT: spreads on wide screens, single pages on phones; words and grammar at the back */
+:root{color-scheme:light dark;--table:light-dark(#d9b88f,#2a1d15);--table2:light-dark(#c69a6a,#1a110c);--ink:#3a2a20;--paper:#fdf8ec;--ui:light-dark(#3a2a20,#f3e6cf);--pw:380px;--ph:506px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ui);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;background:repeating-linear-gradient(92deg,transparent 0 38px,rgba(90,55,25,.06) 38px 40px,transparent 40px 90px),linear-gradient(170deg,var(--table),var(--table2));display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{flex:1;display:grid;place-items:center;overflow:hidden;position:relative;touch-action:pan-y;padding:12px}
+.book{position:relative;width:calc(var(--pw)*2);height:var(--ph);perspective:2400px;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+.narrow .book{width:var(--pw)}
+.book::after{content:"";position:absolute;inset:auto 4% -18px;height:24px;background:radial-gradient(closest-side,rgba(40,20,5,.35),transparent);z-index:-1}
+.leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.3,.7,.3,1)}
+.narrow .leaf{left:0;width:100%;transition:transform .85s cubic-bezier(.3,.7,.3,1),visibility 0s 0s}
+.narrow .leaf.flipped{visibility:hidden;transition:transform .85s cubic-bezier(.3,.7,.3,1),visibility 0s .85s}
+.leaf.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper)}
+.face.f{border-radius:0 10px 10px 0}.face.b{transform:rotateY(180deg);border-radius:10px 0 0 10px}
+.narrow .face.f{border-radius:10px}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:80}
+.face.f::after{background:linear-gradient(90deg,rgba(60,35,15,.26),rgba(60,35,15,0) 6%)}
+.face.b::after{background:linear-gradient(270deg,rgba(60,35,15,.26),rgba(60,35,15,0) 6%)}
+.narrow .face.f::after{background:linear-gradient(90deg,rgba(60,35,15,.16),rgba(60,35,15,0) 4%)}
+.pg{position:absolute;inset:0;color:var(--ink);container-type:inline-size;overflow:hidden;background:var(--paper)}
+.num{position:absolute;bottom:1.2cqw;left:0;right:0;text-align:center;font:700 2.8cqw "Zen Maru Gothic";color:rgba(58,42,32,.5)}
+</style>
+
+<style>
+/* comic panels */
+.pn{position:absolute;left:3.5%;width:93%;height:44.6%;border:.85cqw solid var(--ink);border-radius:1.2cqw;overflow:hidden;background-color:#fbe6cc;background-repeat:no-repeat}
+.pn.t{top:3%}.pn.u{top:50.6%}
+.pn.wall{background:repeating-linear-gradient(90deg,#fbe6cc 0 6cqw,#f7dcbd 6cqw 6.4cqw)}
+.pn .dim{position:absolute;inset:0;background:rgba(30,40,90,.25);z-index:2}
+.ch{position:absolute;transform:translateX(-50%)}
+.ch>img{width:100%;height:100%;display:block;filter:drop-shadow(0 .9cqw .6cqw rgba(80,50,20,.22))}
+.ch.fl>img{transform:scaleX(-1)}
+.ab{position:absolute;transform:translate(-50%,-50%)}
+.ab>img,.ab>svg{display:block;width:100%;height:auto}
+.full{position:absolute;inset:0;pointer-events:none}.full svg{width:100%;height:100%;display:block}
+.bub{position:absolute;z-index:30;background:#fff;border:.32cqw solid #6b4f3c;border-radius:9cqw;padding:1.6cqw 3.2cqw;box-shadow:0 .5cqw 0 rgba(107,79,60,.13);font:700 4cqw/1.7 "Zen Maru Gothic";text-align:center;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
+.bub::after{content:"";position:absolute;bottom:-1.55cqw;left:var(--tx,50%);width:2.8cqw;height:2.8cqw;background:inherit;border-right:.32cqw solid #6b4f3c;border-bottom:.32cqw solid #6b4f3c;border-bottom-right-radius:.9cqw;transform:translateX(-50%) rotate(45deg)}
+.bub.nt::after{display:none}
+.bub.shout{border-width:.42cqw;background:#fffbe6;font-weight:900;font-size:4.4cqw;border-radius:7cqw}
+.bub.shout::after{border-width:.42cqw}
+.bub.on{background:#eef7e2}
+.bub rt,.cap rt{font-size:46%;font-weight:700;color:#7c6650}
+.cap{position:absolute;z-index:31;left:2.4%;top:4%;background:#fff3cf;border:.3cqw solid #6b4f3c;border-radius:3cqw;padding:.6cqw 2.6cqw;font:700 3.6cqw/1.6 "Zen Maru Gothic";transform:rotate(-1.2deg);box-shadow:0 .5cqw 0 rgba(107,79,60,.15)}
+.sfx{position:absolute;z-index:29;transform:translate(-50%,-50%) rotate(var(--r,0deg));font:900 var(--s,8cqw)/1 "Zen Maru Gothic";color:#fff;-webkit-text-stroke:1.4cqw var(--ink);paint-order:stroke fill;white-space:nowrap}
+.fin{position:absolute;left:0;right:0;top:6%;text-align:center;z-index:30;font:900 11cqw/1 "Zen Maru Gothic";color:#ffd66b;-webkit-text-stroke:1.8cqw var(--ink);paint-order:stroke fill;text-shadow:0 1.2cqw 0 rgba(58,42,32,.35)}
+</style>
+
+<style>
+/* cover, back matter */
+.cover{background:url(img/bg_kitchen.jpg) 42% 50%/auto 100% no-repeat}
+.cover h1{position:absolute;left:0;right:0;top:6%;margin:0;text-align:center;z-index:30;font:900 16cqw/1.1 "Zen Maru Gothic";color:#fffdf5;-webkit-text-stroke:2.4cqw var(--ink);paint-order:stroke fill;letter-spacing:.03em;text-shadow:0 1.6cqw 0 rgba(58,42,32,.35)}
+.gl{padding:7cqw 6cqw 6cqw;background:radial-gradient(90% 50% at 50% 0%,#fff6e0,var(--paper))}
+.gl h2{margin:0 0 3.5cqw;text-align:center;font:900 7.5cqw "Zen Maru Gothic";color:#8a5a3c}
+.gl h2 small{display:block;font:700 3.4cqw "Zen Maru Gothic";color:#a08670}
+.wl{display:grid;grid-template-columns:1fr 1fr;gap:1.3cqw 2.4cqw}
+.wl div{display:flex;flex-direction:column;justify-content:center;border:.4cqw solid #e6d3b0;background:#fffdf6;border-radius:1.8cqw;padding:.9cqw 2cqw;min-height:9cqw}
+.wl b{font:700 3.9cqw/1.35 "Zen Maru Gothic"}.wl b rt{font-size:50%;color:#7c6650}
+.wl span{font:600 2.9cqw/1.3 "Zen Maru Gothic";color:#5e4b3b}
+.gr{display:grid;gap:2cqw}
+.gr div{display:grid;grid-template-columns:auto 1fr;gap:.6cqw 2.6cqw;border:.4cqw solid #e6d3b0;background:#fffdf6;border-radius:1.8cqw;padding:2cqw 3cqw}
+.gr b{font:900 4.2cqw/1.4 "Zen Maru Gothic";color:#5d8a33}
+.gr span{font:600 3.2cqw/1.45 "Zen Maru Gothic";color:#5e4b3b;align-self:center}
+.gr i{grid-column:1/-1;font:700 4cqw/1.6 "Zen Maru Gothic";font-style:normal}
+.gr i rt{font-size:50%}
+.backpg{background:linear-gradient(165deg,#9cc56b,#5d8a33);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqw;text-align:center;color:#fffdf5}
+.backpg .duo{display:flex;align-items:flex-end;gap:1cqw;height:38cqw}.backpg .duo img{height:100%}.backpg .duo img.s{height:72%}
+.backpg p{margin:0;font:900 6.4cqw "Zen Maru Gothic";-webkit-text-stroke:1.4cqw var(--ink);paint-order:stroke fill}
+.backpg small{max-width:86%;font:700 4cqw "Zen Maru Gothic";background:#fffdf5;color:var(--ink);border:.6cqw solid var(--ink);border-radius:9cqw;padding:1cqw 4cqw}
+</style>
+
+<main class="stage" id="stage" aria-live="polite"><div class="book" id="book"></div></main>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));flex:none}
+.btn{all:unset;cursor:pointer;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:light-dark(#fdf7ea,#3b2a1e);color:var(--ui);box-shadow:0 3px 0 light-dark(#b58e62,#120b07)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 light-dark(#b58e62,#120b07)}
+.btn:focus-visible{outline:3px solid #6f9d3f;outline-offset:3px}
+.btn[disabled]{opacity:.35;cursor:default;transform:none}
+.btn svg{width:22px;height:22px}
+.where{min-width:130px;text-align:center;font:700 16px "Zen Maru Gothic";color:var(--ui)}
+</style>
+<nav class="bar">
+  <button class="btn" id="prev" aria-label="まえの ページ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="where" id="where">ひょうし</div>
+  <button class="btn" id="next" aria-label="つぎの ページ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+
+<script>
+{
+const SZ = {"t_shock": [476, 533], "t_smug": [452, 548], "t_pour": [447, 529], "t_soy": [527, 560], "w_wasabi": [500, 560], "n_neutral": [310, 393], "n_back": [269, 394], "n_side": [266, 400], "n_wave": [310, 393], "n_smug": [274, 384], "n_peace": [291, 398], "n_spoon": [315, 394], "n_yawn": [306, 406], "n_shock": [315, 395], "n_walk": [249, 378], "f_thought": [398, 335], "f_drop": [122, 211], "f_bang": [262, 244], "f_q": [324, 291], "f_anger": [205, 200], "f_gloom": [275, 275], "f_sparkle": [223, 234], "f_hearts": [244, 211], "f_zapL": [194, 166], "f_light": [314, 361], "f_zapR": [201, 162], "f_puff": [273, 242], "f_speed": [343, 194], "f_fireworks": [338, 309], "w_point": [404, 560], "w_detective": [409, 560], "w_joy": [390, 560], "p_cupW": [254, 256], "p_cup": [254, 254], "p_cupE": [261, 247], "p_toast": [323, 246], "p_bin": [258, 336], "p_shoyu": [187, 442], "p_spoon": [195, 256], "p_clock9": [331, 329], "p_clock11": [327, 331], "p_pudding": [379, 234], "p_tv": [511, 329], "t_neutral": [496, 560], "t_stretch": [488, 560], "t_happy": [448, 560], "t_nervous": [496, 560], "t_panic": [467, 560], "t_guilty": [438, 560], "w_happy": [420, 560], "w_surprised": [396, 560], "w_angry": [395, 560], "w_cry": [429, 560], "w_embarrassed": [403, 560], "w_amazed": [405, 560], "bg_kitchen": [1672, 941], "bg_konbini": [1672, 941]};
+const BG = {k: 'img/bg_kitchen.jpg', c: 'img/bg_konbini.jpg', o: 'img/bg_open.jpg', i: 'img/bg_in_hint.jpg', r: 'img/bg_in_reveal.jpg'};
+// where the mouth is on each Shoyumaru pose (x%, y%, width%) for the soy-sauce smear
+const M = {t_neutral: [63, 40, 15], t_smug: [62, 37, 15], t_happy: [62, 41, 15], t_nervous: [66, 42, 14], t_stretch: [58, 37, 14]};
+const SMEAR = '<svg viewBox="0 0 20 12"><path d="M2 6q3-5 8-3q7-2 8 3q-2 5-8 4q-6 2-8-4z" fill="#4a240e" opacity=".9"/></svg>';
+const sm = p => ['smear', ...M[p]];
+const S = (p, x, h, o = {}) => [p, x, h, o];           // character
+const Sm = (p, x, h, o = {}) => [p, x, h, Object.assign({over: [sm(p)]}, o)]; // character with smear
+
+// ---------- 42 panels: [who, text, left%, top%, width%, shout] ----------
+const P = [
+ {bg: 'o', z: 1, ox: 36, cap: 'ある あさ。', ch: [S('w_happy', 58, 66)], sfx: [['♪', 76, 40, 7, 12], ['♪', 83, 30, 5, -10]], sy: [['w', 'あ〜、 プリン、 プリン♪', 50, 5, 44]]},
+ {bg: 'i', z: 1, ox: 50, oy: 50, ch: [S('w_surprised', 16, 74, {b: -14})], fx: [['f_bang', 31, 50, 11], ['f_q', 86, 40, 8]], sy: [['w', '…あれ？ プリンが ない！', 30, 4, 50, 1]]},
+ {bg: 'k', z: 1.2, ox: 30, oy: 60, ch: [S('w_angry', 26, 66)], fx: [['f_thought', 72, 42, 40], ['p_cupW', 72, 38, 15]], sy: [['w', 'ぼくの プリン！ なまえ、 かきましたよ！', 3, 4, 46, 1]]},
+ {bg: 'k', z: 1, ox: 55, ch: [S('w_angry', 22, 60), Sm('t_stretch', 70, 68)], fx: [['f_puff', 90, 34, 12]], sy: [['s', 'おはよう〜。 なに〜？', 42, 4, 44]]},
+ {bg: 'k', z: 1.4, ox: 52, oy: 75, ch: [S('w_detective', 26, 70), Sm('t_neutral', 74, 70)], sy: [['w', 'しょうゆまる… プリン、 たべましたか？', 4, 4, 54]]},
+ {bg: 'k', z: 1.2, ox: 62, oy: 60, ch: [Sm('t_happy', 60, 70)], fx: [['f_sparkle', 82, 40, 12]], sy: [['s', 'え？ たべてないよ〜。', 14, 8, 44]]},
+ {bg: 'k', z: 2.2, ox: 62, oy: 40, ch: [Sm('t_neutral', 58, 172, {b: -70})], focus: [60, 58], fx: [['f_bang', 88, 22, 12]], sy: [['w', '…じゃあ、 その [口|くち]、 なに？', 3, 5, 40, 1]]},
+ {bg: 'k', z: 1.2, ox: 62, oy: 60, ch: [Sm('t_smug', 62, 70)], fx: [['f_sparkle', 86, 36, 12]], sy: [['s', 'これ？ これは しょうゆだよ！', 6, 6, 46]]},
+ {bg: 'k', z: 1.2, ox: 70, oy: 60, ch: [Sm('t_happy', 62, 70, {hold: [['p_toast', 52, 60, 64, -8]]})], fx: [['f_sparkle', 86, 44, 10]], sy: [['s', 'あさごはんは、 しょうゆトーストです。', 3, 6, 58]]},
+ {bg: 'k', z: 1.3, ox: 40, oy: 60, ch: [S('w_embarrassed', 42, 68)], fx: [['f_q', 66, 34, 10]], sy: [['w', 'しょうゆ… トースト？', 18, 5, 44]]},
+ {bg: 'k', z: 1, ox: 58, ch: [S('w_angry', 22, 60), Sm('t_happy', 70, 68, {hold: [['p_toast', 52, 60, 64, -8]]})], fx: [['f_sparkle', 90, 40, 10]], sy: [['s', 'おいしいよ〜。 たべる？', 42, 4, 46]]},
+ {bg: 'k', z: 1.3, ox: 45, oy: 60, ch: [S('w_angry', 38, 68)], fx: [['f_anger', 56, 32, 9]], sy: [['w', 'たべません！', 54, 10, 42, 1]]},
+ {bg: 'k', z: 1.6, ox: 18, oy: 75, ch: [S('w_detective', 68, 70, {fl: 1})], fx: [['f_bang', 84, 28, 10], ['f_sparkle', 22, 46, 10]], sy: [['w', '…ちょっと まって。 ごみばこに、 なにか ある。', 44, 4, 54]]},
+ {bg: 'k', z: 1.3, ox: 30, oy: 70, ch: [S('w_amazed', 30, 68, {hold: [['p_cupE', 66, 74, 46, -10]]}), Sm('t_nervous', 77, 62)], fx: [['f_sparkle', 48, 40, 12]], sy: [['w', 'プリンの カップだ！！', 4, 4, 44, 1]]},
+ {bg: 'k', z: 1.2, ox: 60, oy: 60, ch: [S('t_panic', 58, 72)], fx: [['f_drop', 78, 34, 5], ['f_drop', 37, 40, 4]], focus: [58, 50], sy: [['s', 'わたし じゃない！ わたし じゃないよ〜！', 3, 4, 46, 1]]},
+ {bg: 'k', z: 1.3, ox: 40, oy: 60, ch: [S('w_detective', 34, 70)], sy: [['w', 'きのうの よる、 なんじに ねましたか？', 50, 6, 46]]},
+ {bg: 'k', z: 1.3, ox: 62, oy: 60, ch: [S('t_nervous', 56, 70)], fx: [['f_thought', 86, 24, 26], ['p_clock9', 86, 20, 11]], sy: [['s', 'えっと… [九時|くじ]です。', 6, 8, 38]]},
+ {bg: 'wall', pr: [['p_clock11', 15, 64, 22], ['p_tv', 46, 80, 26]], ch: [S('w_point', 84, 56)], fx: [['f_bang', 66, 56, 10], ['f_zapR', 30, 88, 8]], sy: [['w', 'うそ！ [十一時|じゅういちじ]に、 テレビの [音|おと]が しましたよ！', 30, 3, 68, 1]]},
+ {bg: 'k', z: 1.3, ox: 62, oy: 60, ch: [S('t_guilty', 58, 70)], fx: [['f_drop', 76, 36, 5]], sfx: [['Zzz…', 86, 50, 5.5, -12]], sy: [['s', 'あ… それは… ゆめです。', 8, 8, 40]]},
+ {bg: 'k', z: 1.4, ox: 30, oy: 72, ch: [S('w_detective', 30, 70)], pr: [['p_cupE', 62, 56, 15, -18]], fx: [['f_q', 78, 32, 9]], sy: [['w', '…あれ？ この プリン、 なまえが ない。', 44, 4, 52]]},
+ {bg: 'k', z: 1, ox: 55, ch: [S('w_surprised', 26, 64), S('t_shock', 74, 64)], fx: [['f_q', 8, 36, 9], ['f_q', 94, 36, 9]], sy: [['w', 'これ、 ぼくの プリンじゃない！', 26, 4, 48, 1]]},
+ {bg: 'k', z: 1, ox: 55, ch: [S('w_surprised', 22, 60), S('t_guilty', 70, 66, {hold: [['p_cupE', 50, 66, 42, 0]]})], sy: [['s', '……それは、 わたしの プリン。 きのう、 コンビニで かいました。', 32, 3, 64]]},
+ {bg: 'k', z: 1.3, ox: 45, oy: 60, ch: [S('w_angry', 38, 68)], fx: [['f_q', 58, 32, 10], ['f_anger', 24, 36, 8]], sy: [['w', 'じゃあ、 ぼくの プリンは、 どこ？', 54, 8, 42]]},
+ {bg: 'k', z: 1, ox: 55, ch: [S('w_surprised', 24, 60), S('t_happy', 70, 68)], fx: [['f_sparkle', 90, 38, 10]], sy: [['s', 'しらない……。 でも、 いっしょに かいに いこう！', 28, 3, 60]]},
+ {bg: 'c', z: 1, ox: 50, cap: 'コンビニで。', ch: [S('w_happy', 30, 60), S('t_neutral', 72, 64)], sy: [['w', 'すみません、 プリンは ありますか？', 40, 6, 56]]},
+ {bg: 'c', z: 2, ox: 47, oy: 42, fx: [['f_sparkle', 64, 44, 11], ['f_sparkle', 32, 56, 8]], sy: [['c', 'はい、 あそこに。 さいごの ひとつです。', 52, 4, 46]]},
+ {bg: 'c', z: 1.3, ox: 47, oy: 62, ch: [S('w_joy', 44, 70)], fx: [['f_speed', 16, 60, 26]], sy: [['w', 'やった〜！', 60, 10, 38, 1]]},
+ {bg: 'c', z: 2, ox: 47, oy: 42, ch: [S('w_angry', 20, 72, {b: -8}), S('n_smug', 80, 72, {b: -8})], fx: [['f_zapR', 38, 74, 13], ['f_zapL', 62, 74, 13]], sy: [['n', '……それ、 ぼくの プリン！', 52, 4, 40]]},
+ {bg: 'c', z: 1.2, ox: 50, oy: 70, ch: [S('w_angry', 30, 70), S('n_neutral', 76, 58)], fx: [['f_anger', 48, 30, 9]], sy: [['w', 'ぼくが さきです！', 3, 5, 40, 1]]},
+ {bg: 'c', z: 1.2, ox: 50, oy: 70, ch: [S('w_angry', 24, 66), S('n_neutral', 70, 62)], sy: [['n', 'ちがう！ ぼくが さき！', 54, 8, 40]]},
+ {bg: 'c', z: 1, ox: 50, ch: [S('w_angry', 15, 56), S('t_neutral', 50, 64), S('n_neutral', 86, 52)], sy: [['s', 'じゃあ…… じゃんけんで、 きめよう！', 22, 3, 56]]},
+ {bg: 'c', z: 1.2, ox: 50, oy: 60, ch: [S('w_joy', 26, 66), S('n_peace', 74, 62)], focus: [50, 56], fx: [['f_bang', 50, 66, 14]], sy: [['all', 'じゃんけん、 ぽん！', 24, 4, 52, 1]]},
+ {bg: 'c', z: 1.2, ox: 50, oy: 60, dim: 1, ch: [S('w_cry', 38, 62), S('n_peace', 82, 50)], fx: [['f_gloom', 38, 17, 24]], sy: [['w', 'まけた……', 58, 8, 36]]},
+ {bg: 'c', z: 1.2, ox: 50, oy: 60, ch: [S('w_amazed', 26, 62), S('n_spoon', 72, 62)], fx: [['f_sparkle', 44, 40, 11], ['f_hearts', 90, 36, 8]], sy: [['n', '……はんぶんこ、 する？', 46, 4, 42]]},
+ {bg: 'c', z: 1.2, ox: 50, oy: 60, ch: [S('w_amazed', 28, 64), S('n_spoon', 74, 62)], fx: [['f_q', 44, 34, 9], ['f_hearts', 92, 36, 8]], sy: [['w', 'え……？', 8, 8, 30]]},
+ {bg: 'r', z: 1, ox: 50, oy: 50, cap: 'いえに かえって……', ch: [S('w_amazed', 15, 72, {b: -14})], fx: [['f_sparkle', 88, 54, 9], ['f_sparkle', 64, 72, 7], ['f_bang', 78, 38, 8]], sfx: [['ズズッ', 44, 62, 5, -8]], sy: [['w', 'ぼくの プリン…… ここに ある！', 40, 4, 56, 1]]},
+ {bg: 'o', z: 1, ox: 36, ch: [S('w_amazed', 26, 62, {hold: [['p_cupW', 50, 64, 46]]}), S('t_neutral', 72, 64)], fx: [['f_hearts', 12, 40, 8]], sy: [['s', 'あ〜、 しょうゆの うしろだね。', 44, 4, 50]]},
+ {bg: 'k', z: 1.3, ox: 45, oy: 60, ch: [S('w_embarrassed', 40, 70)], fx: [['f_drop', 58, 36, 4], ['f_drop', 24, 40, 3]], sy: [['w', '……ごめんなさい、 しょうゆまる。', 52, 6, 44]]},
+ {bg: 'k', z: 1, ox: 55, ch: [S('w_happy', 24, 60), S('t_happy', 70, 66)], fx: [['f_hearts', 90, 32, 11]], sy: [['s', 'いいよ〜。 じゃあ、 いっしょに たべよう！', 28, 3, 58]]},
+ {bg: 'k', z: 1, ox: 55, ch: [S('w_surprised', 20, 60), S('t_pour', 66, 70)], fx: [['f_bang', 36, 34, 11]], sy: [['s', 'プリンに しょうゆを かけると…… ウニの あじ！', 32, 3, 64]]},
+ {bg: 'k', z: 1.3, ox: 45, oy: 60, ch: [S('w_amazed', 34, 70)], bk: [['f_fireworks', 78, 68, 30]], fx: [['f_sparkle', 56, 30, 11]], sfx: [['ぱく', 56, 58, 8, -10]], sy: [['w', 'そんな わけ……', 3, 5, 36], ['w', '…ほんとだ！！', 56, 5, 42, 1]]},
+ {bg: 'k', z: 1, ox: 55, ch: [S('w_happy', 30, 56), S('t_happy', 70, 60)], pr: [['p_pudding', 50, 84, 20]], fx: [['f_hearts', 50, 58, 11]], fin: 'おしまい'}
+];
+
+// ---------- words and grammar (back of the book) ----------
+const WORDS = [["プリン", "", "pudding"], ["あれ？", "", "huh?"], ["〜がない", "", "there's no … / … is gone"], ["なまえ", "", "name"], ["かきました", "", "wrote (かく, to write)"], ["おはよう", "", "good morning (casual)"], ["なに", "", "what"], ["たべました", "", "ate (たべる, to eat)"], ["〜か", "", "question particle"], ["たべてない", "", "haven't eaten (casual)"], ["[口|くち]", "", "mouth"], ["その", "", "that (near you)"], ["これ", "", "this (thing)"], ["しょうゆ", "", "soy sauce"], ["だ", "", "is (casual です)"], ["あさごはん", "", "breakfast"], ["トースト", "", "toast"], ["おいしい", "", "delicious, yummy"], ["たべる", "", "to eat (casual)"], ["たべません", "", "won't eat / don't eat (polite)"], ["ちょっとまって", "", "wait a moment"], ["ごみばこ", "", "rubbish bin"], ["なにか", "", "something"], ["ある", "", "there is (things)"], ["カップ", "", "cup"], ["わたし", "", "I, me"], ["じゃない", "", "isn't / wasn't (casual)"], ["きのう", "", "yesterday"], ["よる", "", "night"], ["なんじ", "", "what time"], ["ねました", "", "slept, went to bed (ねる)"], ["えっと", "", "um…"], ["[九時|くじ]", "", "9 o'clock"], ["うそ", "", "a lie, “no way!”"], ["[十一時|じゅういちじ]", "", "11 o'clock"], ["[音|おと]がする", "", "to hear a sound (N4)"], ["ゆめ", "", "dream"], ["この", "", "this (+ noun)"], ["なまえがない", "", "has no name"], ["ぼく", "", "I, me (boys)"], ["コンビニ", "", "convenience store"], ["かいました", "", "bought (かう, to buy)"], ["じゃあ", "", "then, well then"], ["どこ", "", "where"], ["しらない", "", "I don't know (casual)"], ["いっしょに", "", "together"], ["〜にいこう", "", "let's go and …"], ["すみません", "", "excuse me"], ["ありますか", "", "do you have …?"], ["あそこ", "", "over there"], ["さいご", "", "last"], ["ひとつ", "", "one (thing)"], ["やった", "", "yay! / I did it!"], ["それ", "", "that (near you)"], ["ぼくの", "", "my, mine (boys)"], ["〜がさきです", "", "… was first"], ["ちがう", "", "wrong, that's not right"], ["さき", "", "first, ahead"], ["じゃんけん", "", "rock-paper-scissors"], ["きめよう", "", "let's decide (きめる)"], ["ぽん", "", "“go!” (said as hands come out)"], ["まけた", "", "I lost (まける, to lose)"], ["はんぶんこ", "", "splitting in half (casual)"], ["する", "", "to do"], ["え", "", "huh? / what?"], ["ここ", "", "here"], ["うしろ", "", "behind"], ["ごめんなさい", "", "I'm sorry"], ["いいよ", "", "it's okay, sure"], ["たべよう", "", "let's eat"], ["かけると", "", "when you pour it on … (N4)"], ["ウニ", "", "sea urchin"], ["あじ", "", "taste"], ["そんなわけ", "", "no way…"], ["ほんと", "", "really, true"]];
+const GRAM = [
+ ['〜が ない','there is no … / … is gone','プリンが ない！'],
+ ['〜ましたか','did you …? (polite)','プリン、 たべましたか？'],
+ ['これは 〜だ / です','this is …','これは しょうゆだよ！'],
+ ['〜ません','don\'t / won\'t (polite)','たべません！'],
+ ['なんじに 〜ましたか','what time did you …?','なんじに ねましたか？'],
+ ['〜じゃない','isn\'t … / wasn\'t …','ぼくの プリンじゃない！'],
+ ['〜で かいました','bought at …','コンビニで かいました。'],
+ ['〜は ありますか','do you have …?','プリンは ありますか？'],
+ ['〜に いこう','let\'s go and …','いっしょに かいに いこう！'],
+ ['〜が さきです','… was first','ぼくが さきです！'],
+ ['〜で きめよう','let\'s decide by …','じゃんけんで きめよう！'],
+ ['〜の うしろ','behind …','しょうゆの うしろだね。'],
+ ['〜よう','let\'s … (casual)','いっしょに たべよう！'],
+ ['〜と、…','when you …, then … (N4)','しょうゆを かけると、 ウニの あじ！']
+];
+
+// ---------- render ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fur = s => esc(s).replace(/\[([^|\]]+)\|([^\]]+)\]/g, '<ruby>$1<rt>$2</rt></ruby>');
+const plain = s => s.replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1');
+const src = n => n === 'smear' ? SMEAR : `<img src="img/${n}.webp" alt="">`;
+const item = (n, x, y, w, r = 0, z = 20) => `<div class="ab" style="left:${x}%;top:${y}%;width:${w}%;z-index:${z};${r ? `transform:translate(-50%,-50%) rotate(${r}deg)` : ''}">${src(n)}</div>`;
+function focus(x, y){
+  const cx = x * 3, cy = y * 1.92; let p = '';
+  for (let i = 0; i < 64; i++){
+    const a = i * Math.PI * 2 / 64 + ((i * 7) % 5) * .01, r = 60 + (i * 37) % 30, R = 400, w = .012 + ((i * 3) % 4) * .004;
+    p += `M${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}L${(cx + Math.cos(a - w) * R).toFixed(1)} ${(cy + Math.sin(a - w) * R).toFixed(1)}L${(cx + Math.cos(a + w) * R).toFixed(1)} ${(cy + Math.sin(a + w) * R).toFixed(1)}Z`;
+  }
+  return `<div class="full" style="z-index:6"><svg viewBox="0 0 300 192" preserveAspectRatio="none"><path d="${p}" fill="#3a2a20" opacity=".2"/></svg></div>`;
+}
+const WHO = {w: 'w_', s: 't_', n: 'n_'};
+function panel(p, pos){
+  const bg = p.bg === 'wall' ? ' wall' : '';
+  const st = BG[p.bg] ? `background-image:url(${BG[p.bg]});background-size:auto ${((p.z || 1) * 100).toFixed(0)}%;background-position:${p.ox ?? 50}% ${p.oy ?? 50}%` : '';
+  const chars = (p.ch || []).map(([n, x, h, o]) => {
+    const [w, hh] = SZ[n];
+    const inner = (o.hold || []).map(a => item(...a)).join('') + (o.over || []).map(a => item(a[0], a[1], a[2], a[3], 0, 21)).join('');
+    return `<div class="ch${o.fl ? ' fl' : ''}" style="left:${x}%;bottom:${o.b ?? 3}%;height:${h}%;aspect-ratio:${w}/${hh};z-index:${10 + (x / 10 | 0)}"><img src="img/${n}.webp" alt="">${inner}</div>`;
+  }).join('');
+  const bubbles = (p.sy || []).map(([who, t, x, y, w, sh]) => {
+    const c = WHO[who] && (p.ch || []).find(c => c[0].startsWith(WHO[who]));
+    const target = c ? c[1] : who === 'c' ? 100 : null;
+    const tx = target == null ? 50 : Math.max(14, Math.min(86, (target - x) / w * 100));
+    return `<div class="bub${sh ? ' shout' : ''}${who === 'all' ? ' nt' : ''}" style="left:${x}%;top:${y}%;width:${w}%;--tx:${tx.toFixed(1)}%" data-say="${esc(plain(t))}" data-voice="${who}">${fur(t)}</div>`;
+  }).join('');
+  return `<div class="pn ${pos}${bg}" style="${st}">${p.dim ? '<div class="dim"></div>' : ''}
+    ${(p.bk || []).map(a => item(a[0], a[1], a[2], a[3], a[4], 5)).join('')}${chars}
+    ${(p.pr || []).map(a => item(...a)).join('')}${p.focus ? focus(...p.focus) : ''}
+    ${(p.fx || []).map(a => item(a[0], a[1], a[2], a[3], a[4], 26)).join('')}
+    ${(p.sfx || []).map(([t, x, y, s, r]) => `<div class="sfx" style="left:${x}%;top:${y}%;--s:${s}cqw;--r:${r || 0}deg">${esc(t)}</div>`).join('')}
+    ${p.cap ? `<div class="cap">${fur(p.cap)}</div>` : ''}${p.fin ? `<div class="fin">${esc(p.fin)}</div>` : ''}${bubbles}</div>`;
+}
+
+const pages = [];
+pages.push({cover: true, html: `<div class="pg cover">
+  <div class="ch" style="left:27%;bottom:3%;height:34%;aspect-ratio:${SZ.w_detective.join('/')};z-index:12"><img src="img/w_detective.webp" alt="わさびこ"></div>
+  <div class="ch" style="left:73%;bottom:3%;height:35%;aspect-ratio:${SZ.t_nervous.join('/')};z-index:13"><img src="img/t_nervous.webp" alt="しょうゆまる">${item(...sm('t_nervous'), 0, 21)}</div>
+  ${item('p_pudding', 50, 86, 30, 0, 20)}${item('f_sparkle', 40, 82, 7, 0, 26)}${item('f_sparkle', 60, 78, 6, 0, 26)}
+  <h1>プリンじけん</h1></div>`});
+for (let i = 0; i < P.length; i += 2) pages.push({html: `<div class="pg">${panel(P[i], 't')}${P[i + 1] ? panel(P[i + 1], 'u') : ''}<div class="num">${pages.length}</div></div>`});
+const per = Math.ceil(WORDS.length / 5);
+const wl = arr => arr.map(([w, r, m]) => `<div><b>${fur(w)}</b><span>${esc(m)}</span></div>`).join('');
+for (let i = 0; i < 5; i++) pages.push({html: `<div class="pg gl"><h2>ことば<small>Words from the story</small></h2><div class="wl">${wl(WORDS.slice(i * per, (i + 1) * per))}</div><div class="num">${pages.length}</div></div>`});
+pages.push({back: true, html: `<div class="pg backpg"><div class="duo"><img src="img/w_joy.webp" alt=""><img src="img/t_pour.webp" alt=""><img class="s" src="img/n_peace.webp" alt=""></div><p>よんで くれて ありがとう！</p><small>プリン ＋ しょうゆ ＝ ウニ？ ためして みてね！</small></div>`});
+if (pages.length % 2) pages.splice(pages.length - 1, 0, {html: '<div class="pg"></div>'});
+
+// ---------- book engine ----------
+const book = document.getElementById('book'), stage = document.getElementById('stage'), where = document.getElementById('where');
+const prevB = document.getElementById('prev'), nextB = document.getElementById('next');
+let wide = null, leaves = [], cur = 0, page = 0;
+const blank = '<div class="pg" style="background:#f6ecd8"></div>';
+function build(){
+  const w = innerWidth >= 760;
+  if (w === wide) return size();
+  wide = w; document.body.classList.toggle('narrow', !wide);
+  const n = wide ? pages.length / 2 : pages.length;
+  let h = '';
+  for (let i = 0; i < n; i++){
+    const f = wide ? pages[2 * i] : pages[i], b = wide ? pages[2 * i + 1] : null;
+    h += `<div class="leaf"><div class="face f">${f.html}</div><div class="face b">${b ? b.html : blank}</div></div>`;
+  }
+  book.innerHTML = h; leaves = [...book.children];
+  cur = wide ? Math.ceil(page / 2) : page;
+  leaves.forEach((l, i) => { l.style.transition = 'none'; l.classList.toggle('flipped', i < cur); });
+  requestAnimationFrame(() => leaves.forEach(l => l.style.transition = ''));
+  stack(); size(); ui();
+}
+function size(){
+  const W = stage.clientWidth - 28, H = stage.clientHeight - 36;
+  const pw = Math.max(200, Math.floor(Math.min(W / (wide ? 2 : 1), H * .75)));
+  document.documentElement.style.setProperty('--pw', pw + 'px');
+  document.documentElement.style.setProperty('--ph', Math.floor(pw * 4 / 3) + 'px');
+  shift();
+}
+function shift(){ book.style.transform = !wide ? '' : cur === 0 ? 'translateX(calc(var(--pw) * -.5))' : cur === leaves.length ? 'translateX(calc(var(--pw) * .5))' : ''; }
+function stack(){ const n = leaves.length; leaves.forEach((l, i) => { l.style.zIndex = i < cur ? i + 1 : n - i; }); }
+let tmr = 0;
+function turn(dir){
+  const t = cur + dir; if (t < 0 || t > leaves.length) return;
+  const leaf = dir > 0 ? leaves[cur] : leaves[cur - 1];
+  leaf.style.zIndex = leaves.length + 10; leaf.classList.toggle('flipped', dir > 0);
+  cur = t; page = wide ? Math.max(0, cur * 2 - 1) : cur;
+  shift(); ui(); clearTimeout(tmr); tmr = setTimeout(stack, 860);
+  try { speechSynthesis.cancel(); } catch(_) {}
+  try { if (vsrc) vsrc.stop(); } catch(_) {}
+}
+function ui(){
+  prevB.disabled = cur === 0; nextB.disabled = cur === leaves.length;
+  let t;
+  if (cur === 0) t = 'ひょうし';
+  else if (wide) t = cur === leaves.length ? 'うらびょうし' : `${cur * 2 - 1}・${cur * 2} ページ`;
+  else t = cur === leaves.length ? 'おわり' : pages[cur].back ? 'うらびょうし' : `${cur} ページ`;
+  where.textContent = t;
+}
+let jv = null;
+const pick = () => { try { const v = speechSynthesis.getVoices(); jv = v.find(x => /ja[-_]JP/i.test(x.lang)) || v.find(x => /^ja/i.test(x.lang)) || null; } catch(_) {} };
+if ('speechSynthesis' in window){ pick(); speechSynthesis.onvoiceschanged = pick; }
+const VOICE = {"あ〜、プリン、プリン♪": [0.0, 2.059], "…あれ？プリンがない！": [2.359, 1.568], "ぼくのプリン！なまえ、かきましたよ！": [4.227, 2.432], "おはよう〜。なに〜？": [6.959, 2.293], "しょうゆまる…プリン、たべましたか？": [9.552, 3.019], "え？たべてないよ〜。": [12.871, 1.899], "…じゃあ、その口、なに？": [15.069, 2.421], "これ？これはしょうゆだよ！": [17.791, 2.496], "あさごはんは、しょうゆトーストです。": [20.587, 2.613], "しょうゆ…トースト？": [23.5, 2.005], "おいしいよ〜。たべる？": [25.805, 2.208], "たべません！": [28.313, 0.853], "…ちょっとまって。ごみばこに、なにかある。": [29.467, 2.965], "プリンのカップだ！！": [32.732, 1.024], "わたしじゃない！わたしじゃないよ〜！": [34.056, 2.592], "きのうのよる、なんじにねましたか？": [36.948, 2.56], "えっと…九時です。": [39.808, 2.24], "うそ！十一時に、テレビの音がしましたよ！": [42.348, 2.923], "あ…それは…ゆめです。": [45.571, 3.467], "…あれ？このプリン、なまえがない。": [49.337, 2.741], "これ、ぼくのプリンじゃない！": [52.379, 1.664], "……それは、わたしのプリン。きのう、コンビニでかいました。": [54.343, 6.773], "じゃあ、ぼくのプリンは、どこ？": [61.416, 2.315], "しらない……。でも、いっしょにかいにいこう！": [64.031, 3.755], "すみません、プリンはありますか？": [68.085, 2.357], "はい、あそこに。さいごのひとつです。": [70.743, 4.661], "やった〜！": [75.704, 0.725], "……それ、ぼくのプリン！": [76.729, 1.984], "ぼくがさきです！": [79.013, 0.992], "ちがう！ぼくがさき！": [80.305, 2.08], "じゃあ……じゃんけんで、きめよう！": [82.685, 2.827], "じゃんけん、ぽん！": [85.812, 1.707], "まけた……": [87.819, 0.907], "……はんぶんこ、する？": [89.025, 1.963], "え……？": [91.288, 0.683], "ぼくのプリン……ここにある！": [92.271, 1.856], "あ〜、しょうゆのうしろだね。": [94.427, 2.24], "……ごめんなさい、しょうゆまる。": [96.967, 2.197], "いいよ〜。じゃあ、いっしょにたべよう！": [99.464, 3.36], "プリンにしょうゆをかけると……ウニのあじ！": [103.124, 3.157], "そんなわけ……（ぱく）…ほんとだ！！": [106.581, 2.304], "そんなわけ……": [106.581, 0.94], "…ほんとだ！！": [107.521, 1.364]};
+let actx = null, vbuf = null, vload = null, vsrc = null, vbtn = null;
+function ctx(){ if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(_) { return null; } } if (actx.state === 'suspended') actx.resume().catch(() => {}); return actx; }
+function loadVoices(){ const c = ctx(); if (!c) return null; if (vbuf) return Promise.resolve(vbuf); if (!vload) vload = fetch('voices.mp3').then(r => r.arrayBuffer()).then(x => new Promise((res, rej) => c.decodeAudioData(x, res, rej))).then(buf => (vbuf = buf)).catch(() => { vload = null; return null; }); return vload; }
+function tts(b){
+  if (!('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(b.dataset.say.replace(/[〜♪…]/g, '')); u.lang = 'ja-JP'; if (jv) u.voice = jv; u.rate = .85;
+    b.classList.add('on'); u.onend = u.onerror = () => b.classList.remove('on'); speechSynthesis.speak(u); } catch(_) {}
+}
+function say(b){
+  const seg = VOICE[b.dataset.say.replace(/\s/g, '')];
+  const c = seg && ctx();
+  if (!seg || !c) return tts(b);
+  const p = loadVoices(); if (!p) return tts(b);
+  p.then(buf => {
+    if (!buf) return tts(b);
+    try { if (vsrc) vsrc.stop(); } catch(_) {}
+    if (vbtn) vbtn.classList.remove('on');
+    const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(0, seg[0], seg[1]);
+    vsrc = s; vbtn = b; b.classList.add('on'); s.onended = () => { if (vbtn === b) b.classList.remove('on'); };
+  });
+}
+prevB.onclick = () => turn(-1); nextB.onclick = () => turn(1);
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
+let sx = 0, sy = 0, moved = false;
+stage.addEventListener('click', e => {
+  const b = e.target.closest('.bub'); if (b){ say(b); return; }
+  if (moved) return;
+  const r = book.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  if (wide){ if (cur === 0) turn(1); else if (cur === leaves.length) turn(-1); else turn(x > .5 ? 1 : -1); }
+  else turn(x > .35 ? 1 : -1);
+});
+stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; moved = false; }, {passive: true});
+stage.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ moved = true; turn(dx < 0 ? 1 : -1); setTimeout(() => moved = false, 350); }
+});
+const ro = new ResizeObserver(build); ro.observe(stage);
+build();
+}
+</script>
+</body>
+</html>
