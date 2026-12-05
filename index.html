@@ -11,7 +11,7 @@
 /* VOICE: calm, cute study companion
    IDEA: a quiet teahouse in your pocket: hinoki wood, asanoha lattice, washi-paper cards
    LAYOUT: phone-first single column (max 520px), scrolling view + fixed bottom tab bar */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
  --wood:light-dark(#e8d6bb,#2b2018);--wood2:light-dark(#dcc6a6,#33261c);
  --washi:light-dark(#fbf8f1,#1f1813);--washi2:light-dark(#f4eee2,#28201a);--ink:light-dark(#3a2418,#f1e7da);--mute:light-dark(#86705c,#b9a796);--line:light-dark(#e6dccb,#3b2e23);
  --matcha:light-dark(#6f8f3e,#a9cf7b);--matcha-bg:light-dark(#eef3e2,#26301b);--matcha-dk:light-dark(#56722c,#c6e39e);
@@ -284,10 +284,10 @@ rt{font-size:.42em;font-weight:500;color:var(--mute)}
 .coming img{display:block;width:100%}
 .coming span{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,rgba(40,24,14,.8));color:#fff;padding:26px 14px 12px;font:600 15px var(--en)}
 /* learn header + motto banner */
-.lhead{position:relative;padding:16px 4px 0;min-height:96px}
+.lhead{position:relative;padding:12px 4px 0;min-height:88px}
 .lhead h1{margin:0;font:900 30px/1.1 var(--jp);letter-spacing:.04em}.lhead p{margin:2px 0 0;font:500 15px var(--en);color:var(--mute)}
 .corner{position:absolute;right:6px;top:10px;height:122px;max-width:48%;object-fit:contain;width:auto;z-index:2;filter:drop-shadow(0 4px 5px rgba(30,20,50,.28));pointer-events:none}
-.motto{position:relative;margin:4px 0 16px;padding:14px 120px 14px 16px;border-radius:20px;color:#fff;overflow:hidden;
+.motto{position:relative;margin:4px 0 12px;padding:11px 120px 11px 16px;border-radius:20px;color:#fff;overflow:hidden;
  background:#33467a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cg fill='none' stroke='white' stroke-opacity='.12' stroke-width='1.3'%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M8 20a12 12 0 0 1 24 0M14 20a6 6 0 0 1 12 0M-20 10a20 20 0 0 1 40 0M20 10a20 20 0 0 1 40 0'/%3E%3C/g%3E%3C/svg%3E");
  box-shadow:0 6px 18px rgba(40,50,100,.28)}
 .motto small{display:inline-block;font:700 11px var(--en);letter-spacing:.08em;text-transform:uppercase;color:#ffd77a;margin-bottom:2px}
@@ -297,12 +297,12 @@ rt{font-size:.42em;font-weight:500;color:var(--mute)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .act{position:relative;padding:0;overflow:hidden;text-align:start;display:flex;flex-direction:column;border:1px solid var(--line);transition:transform .15s}
 .act:active{transform:scale(.97)}
-.act .art{aspect-ratio:5/4;display:grid;place-items:center;position:relative;overflow:hidden}
-.act .art img{width:68%;height:78%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(80,50,20,.15))}
+.act .art{aspect-ratio:2/1;display:grid;place-items:center;position:relative;overflow:hidden}
+.act .art img{width:60%;height:86%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(80,50,20,.15))}
 .act .art .gl{font:900 44px var(--jp)}
-.act .bd{padding:8px 11px 11px}
-.act h3{margin:0;font:900 18px/1.2 var(--jp)}.act h3 small{display:block;font:600 13px var(--en);color:var(--mute)}
-.act .pill{margin-top:6px;font-size:11px}
+.act .bd{padding:6px 11px 9px}
+.act h3{margin:0;font:900 17px/1.2 var(--jp);display:flex;align-items:baseline;gap:6px}.act h3 small{font:600 12px var(--en);color:var(--mute)}
+.act .pill{margin-top:4px;font-size:11px}
 .a-kana .art{background:linear-gradient(135deg,#fbe3d6,#f7d0bd);color:#b4492a}
 .a-kana .art .gl span{color:#3d7fb8}
 .a-kanji .art{background:linear-gradient(135deg,#f6e7c4,#efd59b);color:#8a5a12}

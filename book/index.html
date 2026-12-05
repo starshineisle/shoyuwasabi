@@ -12,8 +12,8 @@
    PICTURE: two framed panels per page — real kitchen and konbini art, character poses, props, effects, speech bubbles
    COLOUR and TYPE: hinoki wood, cream paper, soy-brown ink outlines, matcha accent; Zen Maru Gothic throughout
    LAYOUT: spreads on wide screens, single pages on phones; words and grammar at the back */
-:root{color-scheme:light dark;--table:light-dark(#d9b88f,#2a1d15);--table2:light-dark(#c69a6a,#1a110c);--ink:#3a2a20;--paper:#fdf8ec;--ui:light-dark(#3a2a20,#f3e6cf);--pw:380px;--ph:506px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--table:light-dark(#d9b88f,#2a1d15);--table2:light-dark(#c69a6a,#1a110c);--ink:#3a2a20;--paper:#fdf8ec;--ui:light-dark(#3a2a20,#f3e6cf);--pw:380px;--ph:506px}
+
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color:var(--ui);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;background:repeating-linear-gradient(92deg,transparent 0 38px,rgba(90,55,25,.06) 38px 40px,transparent 40px 90px),linear-gradient(170deg,var(--table),var(--table2));display:flex;flex-direction:column}
@@ -260,11 +260,12 @@ function size(){
   shift();
 }
 function shift(){ book.style.transform = !wide ? '' : cur === 0 ? 'translateX(calc(var(--pw) * -.5))' : cur === leaves.length ? 'translateX(calc(var(--pw) * .5))' : ''; }
-function stack(){ const n = leaves.length; leaves.forEach((l, i) => { l.style.zIndex = i < cur ? i + 1 : n - i; }); }
+function stack(){ const n = leaves.length; leaves.forEach((l, i) => { l.style.zIndex = i < cur ? i + 1 : n - i; l.style.visibility = (i === cur || (wide && i === cur - 1)) ? '' : 'hidden'; }); }
 let tmr = 0;
 function turn(dir){
   const t = cur + dir; if (t < 0 || t > leaves.length) return;
   const leaf = dir > 0 ? leaves[cur] : leaves[cur - 1];
+  [leaf, leaves[cur], leaves[t], leaves[dir > 0 ? cur + 1 : cur - 1], wide ? leaves[t - 1] : null].forEach(l => { if (l) l.style.visibility = 'visible'; });
   leaf.style.zIndex = leaves.length + 10; leaf.classList.toggle('flipped', dir > 0);
   cur = t; page = wide ? Math.max(0, cur * 2 - 1) : cur;
   shift(); ui(); clearTimeout(tmr); tmr = setTimeout(stack, 860);
