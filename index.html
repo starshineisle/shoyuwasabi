@@ -1416,14 +1416,17 @@ function songPage(id){
 
 // ================= READ =================
 const BOOKS = [{id: "pudding", title: "プリンじけん", title_en: "The Pudding Incident", cover: "book_pudding_cover.jpg", src: "book/index.html"},
-  {id: "payday", title: "きゅうりょうびの まえ", title_en: "The Night Before Payday", cover: "book_payday_cover.jpg", src: "book2/index.html"}];
+  {id: "payday", title: "きゅうりょうびの まえ", title_en: "The Night Before Payday", cover: "book_payday_cover.jpg", src: "book2/index.html"},
+  {id: "train", title: "しゅうでん", title_en: "The Last Train", cover: "book_train_cover.jpg", src: "book3/index.html"},
+  {id: "ramen", title: "しんやラーメン", title_en: "Midnight Ramen", cover: "book_ramen_cover.jpg", src: "book4/index.html"}];
 function readHome(){
   const spines = [["#8fb6d9", "もうすぐ"], ["#e7a39a", "もうすぐ"], ["#a9c97f", ""], ["#f0c76b", "もうすぐ"]];
   return `<header class="lhead"><h1>よむ</h1><p>Read</p><img class="corner" src="read_corner.png" alt=""></header>
   <div class="sec" style="margin-top:36px">Bookshelf <span>Tap a book to open it</span></div>
   <div class="shelf">
-   <div class="row">${BOOKS.map(b => `<button class="bk" data-book="${b.id}" style="background-image:url('${esc(b.cover)}')" aria-label="${esc(b.title)} · ${esc(b.title_en)}"><span class="lbl">${esc(b.title)}</span></button>`).join('')}
-    ${spines.slice(0, 3 - BOOKS.length).map(([c, t]) => `<span class="spine" style="height:${150 + t.length * 4}px;background:${c}" aria-hidden="true">${t}</span>`).join('')}<span class="plant" aria-hidden="true">🪴</span></div>
+   ${(() => { const bk = b => `<button class="bk" data-book="${b.id}" style="background-image:url('${esc(b.cover)}')" aria-label="${esc(b.title)} · ${esc(b.title_en)}"><span class="lbl">${esc(b.title)}</span></button>`;
+     const rows = []; for (let i = 0; i < BOOKS.length; i += 2) rows.push(BOOKS.slice(i, i + 2));
+     return rows.map((r, ri) => `<div class="row">${r.map(bk).join('')}${r.length < 2 ? spines.slice(0, 2).map(([c, t]) => `<span class="spine" style="height:${150 + t.length * 4}px;background:${c}" aria-hidden="true">${t}</span>`).join('') : ''}${ri === 0 ? '<span class="plant" aria-hidden="true">🪴</span>' : ''}</div>`).join(''); })()}
    <div class="row">${spines.map(([c, t], i) => `<span class="spine" style="height:${130 + (i % 3) * 18}px;background:${c}" aria-hidden="true">${t}</span>`).join('')}<span class="soon-note" style="margin:auto">More books coming soon</span></div>
   </div>`;
 }
