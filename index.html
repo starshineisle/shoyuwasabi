@@ -633,7 +633,8 @@ const GRAMMAR = [
 ];
 
 const SONGS = [{id: "birthday", title: "おたんじょうびのうた", title_en: "The Birthday Song", level: "N5", thumb: "song_birthday_th.jpg", poster: "song_birthday_poster.jpg", src: "song_birthday.mp4"},
-  {id: "makudonarudo", title: "カタカナ English", title_en: "マクドナルド · Namewee", level: "N5", thumb: "song_makudonarudo_th.jpg", poster: "song_makudonarudo_poster.jpg", src: "song_makudonarudo.mp4"}];
+  {id: "makudonarudo", title: "カタカナ English", title_en: "マクドナルド · Namewee", level: "N5", thumb: "song_makudonarudo_th.jpg", poster: "song_makudonarudo_poster.jpg", src: "song_makudonarudo.mp4"},
+  {id: "reindeer", title: "あかはなの トナカイ", title_en: "Red-Nosed Reindeer · Christmas", level: "N5", thumb: "song_reindeer_th.jpg", poster: "song_reindeer_poster.jpg", src: "song_reindeer.mp4"}];
 const SOON_SONGS = [{ja: "あいさつ", en: "Greetings song"}, {ja: "かぞえよう", en: "Counting song"}];
 const SOON_STORIES = [{ja: "おまつり", en: "Festival day"}, {ja: "でんしゃ", en: "Train trip"}, {ja: "おすし", en: "Sushi shop"}, {ja: "がっこう", en: "School days"}];
 const SPK = {was: {tag: "W", ja: "わさびこ", en: "Wasabiko", c: "#6f9d3f"}, tan: {tag: "S", ja: "しょうゆまる", en: "Shoyumaru", c: "#8a5a3c"},
@@ -1404,7 +1405,7 @@ function songsHome(){
   <div class="sec" style="margin-top:22px">Songs <span>${SONGS.length} songs</span></div>
   <div class="grid2">${SONGS.map(s => `<button class="card vc2" data-go="songs/${s.id}"><span class="th" style="background-image:url('${esc(s.thumb)}')"><span class="lvl">♪ ${esc(s.level)}</span></span>
     <span class="bd"><b>${esc(s.title)}</b><small>${esc(s.title_en)}</small></span></button>`).join('')}
-   ${SOON_SONGS.map(() => `<div class="card vc2 soon" aria-label="Coming soon"><span class="th"><span class="soonic">${IC.note}</span></span><span class="bd"><b>Coming soon</b><small>もうすぐ</small></span></div>`).join('')}</div>`;
+   ${SOON_SONGS.slice(0, SONGS.length % 2 ? 1 : 2).map(() => `<div class="card vc2 soon" aria-label="Coming soon"><span class="th"><span class="soonic">${IC.note}</span></span><span class="bd"><b>Coming soon</b><small>もうすぐ</small></span></div>`).join('')}</div>`;
 }
 function songPage(id){
   const s = SONGS.find(x => x.id === id); if (!s){ after(() => go('songs', true)); return ''; }
