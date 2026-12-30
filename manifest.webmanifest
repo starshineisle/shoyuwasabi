@@ -1,0 +1,19 @@
+{
+  "name": "Shoyumaru & Wasabiko · Japanese",
+  "short_name": "Shoyu & Wasabi",
+  "description": "Learn Japanese with Shoyumaru and Wasabiko: stories, songs, picture books, kana, kanji and grammar.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e8d6bb",
+  "theme_color": "#e8d6bb",
+  "categories": ["education"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
